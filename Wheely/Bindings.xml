@@ -1,0 +1,8 @@
+<Bindings>
+    <Binding name="WHEELY_HOLD" header="WHEELY" runOnUp="true">
+        Wheely:OnBinding(keystate)
+    </Binding>
+    <Binding name="WHEELY_TOGGLE">
+        Wheely:Toggle()
+    </Binding>
+</Bindings>
