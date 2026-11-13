@@ -9,11 +9,38 @@ local function Message(message)
     DEFAULT_CHAT_FRAME:AddMessage("|cfff2c15bWheely:|r " .. message)
 end
 
+-- Snapshot the mouseover before the wheel intercepts mouse input.
+function ns.CaptureMouseover()
+    if not UnitExists("mouseover") then return nil, false end
+    if C_Secrets and C_Secrets.ShouldUnitIdentityBeSecret and C_Secrets.ShouldUnitIdentityBeSecret("mouseover") then
+        return nil, true
+    end
+    local name, surname
+    if UnitIsPlayer("mouseover") then
+        name, surname = UnitFullName("mouseover")
+    else
+        -- NPCs have no surname; UnitFullName may add a server component.
+        name = UnitName("mouseover")
+    end
+    if issecretvalue and (issecretvalue(name) or issecretvalue(surname)) then return nil, true end
+    if type(name) ~= "string" or name == "" then return nil, true end
+    if surname ~= nil and type(surname) ~= "string" then return nil, true end
+    if surname and surname ~= "" then
+        if not NameUtil or not NameUtil.GetFullNameWithoutRealm then return nil, true end
+        name = NameUtil.GetFullNameWithoutRealm(name, surname)
+    end
+    return name, false
+end
+
 -- Respect the client's chat restrictions before calling the emote API.
-function ns.PerformEmote(token)
+function ns.PerformEmote(token, targetName, targetUnavailable)
     token = ns.CanonicalToken(token)
     if not ns.Emotes[token] then
         Message(text.invalid)
+        return
+    end
+    if targetUnavailable then
+        Message(text.targetUnavailable)
         return
     end
     if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() then
@@ -26,7 +53,7 @@ function ns.PerformEmote(token)
         return
     end
     -- Blizzard's chat handler treats true as restricted, false/nil as accepted.
-    local restricted = perform(token)
+    local restricted = perform(token, targetName)
     if restricted then
         Message(text.restricted)
     else

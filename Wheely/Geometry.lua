@@ -1,6 +1,6 @@
 local _, ns = ...
 
-ns.Geometry = { radius = 116, deadZone = 40, outerRadius = 192, margin = 216 }
+ns.Geometry = { radius = 116, deadZone = 40, outerRadius = 192, margin = 184 }
 local geometry = ns.Geometry
 local step = 2 * math.pi / 8
 

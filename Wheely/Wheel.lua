@@ -16,12 +16,7 @@ local center = theme.Panel(anchor, 136, 78, 0)
 local title = theme.Label(center, "GameFontNormal", 0, 22, 116)
 title:SetText(text.title)
 local current = theme.Label(center, "GameFontHighlight", 0, 0, 116)
-local hint = theme.Label(center, "GameFontHighlightSmall", 0, -22, 116)
-hint:SetText(text.hint)
-local help = theme.Panel(anchor, 326, 48, -185)
-local action = theme.Label(help, "GameFontNormalSmall", 0, 9, 304)
-local dismiss = theme.Label(help, "GameFontHighlightSmall", 0, -9, 304)
-dismiss:SetText(text.dismiss)
+local page = theme.Label(center, "GameFontHighlightSmall", 0, -22, 116)
 
 local nodes = {}
 for index = 1, ns.SlotsPerPage do
@@ -50,10 +45,8 @@ function wheel:Refresh()
         theme.Select(node, self.selected == index)
     end
     local selected = self.selected and ns.Emotes[WheelyDB.slots[self:SlotIndex(self.selected)]]
-    current:SetText(selected and selected.label or text.cancel)
-    local instruction = self.held and text.release or text.click
-    action:SetText(instruction .. (selected and not selected.animated and text.textOnly or ""))
-    hint:SetText(string.format(text.page, self.page, ns.PageCount))
+    current:SetText(selected and selected.label or "")
+    page:SetText(string.format(text.page, self.page, ns.PageCount))
 end
 
 function wheel:ChangePage(delta)
@@ -76,6 +69,7 @@ function wheel:UpdateSelection()
 end
 
 function wheel:Open(held)
+    self.targetName, self.targetUnavailable = ns.CaptureMouseover()
     WheelyDB.slots = ns.LearnSlots(WheelyDB.slots, WheelyDB.usage)
     local x, y = GetCursorPosition()
     local scale = UIParent:GetEffectiveScale()
@@ -93,8 +87,9 @@ function wheel:Confirm()
     if not self:IsShown() then return end
     self:UpdateSelection()
     local token = self.selected and WheelyDB.slots[self:SlotIndex(self.selected)]
+    local targetName, targetUnavailable = self.targetName, self.targetUnavailable
     self:Hide()
-    if token then ns.PerformEmote(token) end
+    if token then ns.PerformEmote(token, targetName, targetUnavailable) end
 end
 
 wheel:SetScript("OnUpdate", function(self) self:UpdateSelection() end)
@@ -108,6 +103,7 @@ wheel:SetScript("OnMouseUp", function(self, button)
 end)
 wheel:SetScript("OnHide", function(self)
     self.held, self.selected = nil, nil
+    self.targetName, self.targetUnavailable = nil, nil
     motion:To(0)
 end)
 wheel:RegisterEvent("PLAYER_ENTERING_WORLD")

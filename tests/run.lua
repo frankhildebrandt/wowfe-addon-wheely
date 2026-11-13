@@ -39,6 +39,7 @@ function CreateFrame(_, name)
 end
 function GetLocale() return 'deDE' end
 function GetCursorPosition() return x, y end
+function UnitExists(unit) assert(unit == 'mouseover'); return false end
 UIParent = CreateFrame('Frame')
 UISpecialFrames, SlashCmdList = {}, {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, message) messages[#messages + 1] = message end }
@@ -82,7 +83,7 @@ end
 assert(g.Sector(0, 0) == nil and g.Sector(40, 0) == nil and g.Sector(193, 0) == nil)
 assert(g.Sector(0.001, 100) == 1 and g.Sector(-0.001, 100) == 1)
 local cx, cy = g.ClampCenter(0, 800, 1000, 800)
-assert(cx == 216 and cy == 584)
+assert(cx == 184 and cy == 616)
 cx, cy = g.ClampCenter(0, 0, 200, 100)
 assert(cx == 100 and cy == 50)
 Wheely:OnBinding('down'); Wheely:OnBinding('up')
@@ -190,5 +191,6 @@ Wheely:OnBinding('up')
 assert(calls[#calls] == expectedToken and #calls == beforePageClick + 1 and not w:IsShown())
 assert(WheelyDB.usage[expectedToken] == 1, 'Right click must only navigate; release confirms the new page')
 assert(loadfile('tests/emotes.lua'))(ns, events)
+assert(loadfile('tests/targeting.lua'))(ns, w, function(cx, cy) x, y = cx, cy end)
 print('PASS: geometry, initialization, hold/release, scale, edges, clicks, cancellation, settings, API restrictions')
 print('PASS: settings migration, 32 emotes, page selection/wraparound, animation timing and interruptions')

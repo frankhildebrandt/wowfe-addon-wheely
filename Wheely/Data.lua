@@ -3,29 +3,25 @@ local german = GetLocale() == "deDE"
 
 ns.Text = german and {
     hold = "Emote-Ring (halten)", toggle = "Emote-Ring (umschalten)",
-    title = "WHEELY", cancel = "Abbrechen", hint = "Richtung wählen",
-    release = "Loslassen: Emote", click = "Linksklick: Emote",
-    dismiss = "Rechtsklick: weiter · Mitte / Esc: abbrechen",
-    page = "%d/%d · Mausrad",
+    title = "WHEELY", page = "%d/%d",
     ready = "Bereit. Taste unter Optionen → Tastaturbelegung → Wheely festlegen. /wheely help",
     help = "/wheely: lernender Ring (Mausrad: Seite) | /wheely list: Emotes | /wheely set 1–32 TOKEN: Platz ändern | /wheely reset: Belegung + Lernzähler löschen",
     invalid = "Ungültige Eingabe. /wheely help oder /wheely list",
     saved = "Emote-Ring gespeichert.",
     restricted = "Emotes sind durch den Client momentan gesperrt. Bitte später erneut versuchen.",
     unavailable = "Die Emote-Funktion ist in diesem Client nicht verfügbar.",
+    targetUnavailable = "Das Mouseover-Ziel ist nicht lesbar. Emote abgebrochen.",
     textOnly = " · nur Chattext",
 } or {
     hold = "Emote wheel (hold)", toggle = "Emote wheel (toggle)",
-    title = "WHEELY", cancel = "Cancel", hint = "Choose a direction",
-    release = "Release: emote", click = "Left click: emote",
-    dismiss = "Right click: next · center / Esc: cancel",
-    page = "%d/%d · scroll",
+    title = "WHEELY", page = "%d/%d",
     ready = "Ready. Choose a key in Options → Key Bindings → Wheely. /wheely help",
     help = "/wheely: adaptive wheel (scroll: page) | /wheely list: emotes | /wheely set 1–32 TOKEN: change slot | /wheely reset: clear layout + usage",
     invalid = "Invalid input. /wheely help or /wheely list",
     saved = "Emote wheel saved.",
     restricted = "Emotes are currently restricted by the client. Please try again later.",
     unavailable = "The emote API is unavailable in this client.",
+    targetUnavailable = "The mouseover target is not readable. Emote cancelled.",
     textOnly = " · chat text only",
 }
 

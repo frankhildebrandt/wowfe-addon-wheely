@@ -8,6 +8,8 @@ Ein Emote-Ring für **World of Warcraft: Forever**, ohne zusätzliche Bibliothek
 
 Wheely verwendet die im Client enthaltenen klassischen WoW-Texturen: Aktionsleisten-Rahmen (`UI-Quickslot2`), goldenen Auswahlglanz (`UI-ActionButton-Border`) und dunkle Tooltip-Flächen mit dem originalen Tooltip-Rand. Dazu kommen WoW-Schriften, goldene Emote-Namen und größere, unverfälscht farbige Icons. Eigene Bilddateien werden nicht benötigt. Die Flächen zwischen den Emotes bleiben frei, damit die Spielwelt sichtbar ist.
 
+Der Ring zeigt keine Bedienhinweise. In der Mitte stehen der Titel, das ausgewählte Emote und die Seitenzahl; die Hilfe bleibt über `/wheely help` abrufbar.
+
 ## Installation
 
 1. Den Ordner **Wheely** nach `Interface/AddOns/` in deinem Forever-Spielordner kopieren.
@@ -28,7 +30,7 @@ Mit **Rechtsklick** öffnest du die nächste der **vier Seiten mit je acht Emote
 - **Abbrechen:** Maus in die Mitte oder aus dem Ring bewegen und bestätigen beziehungsweise die Taste loslassen, oder Escape drücken.
 - Ohne Mausbewegung wird beim Loslassen kein Emote ausgeführt.
 - Am Bildschirmrand verschiebt sich der Mittelpunkt nach innen, damit der Ring sichtbar bleibt.
-- Bestehende WoW-Zielregeln gelten; Wheely wechselt dein Ziel nicht.
+- Das Mouseover-Ziel beim Öffnen des Rings wird als Emote-Ziel gemerkt. Ohne Mouseover gelten die normalen WoW-Zielregeln; Wheely wechselt dein ausgewähltes Ziel nicht.
 - Deutsche Clients erhalten deutsche Beschriftungen, alle anderen englische. Die Emote-Tokens funktionieren unabhängig von der Sprache.
 
 Ohne Nutzungsdaten startet Seite 1 oben beginnend im Uhrzeigersinn mit **Winken · Danke · Jubeln · Lachen · Nicken · Nein · Salutieren · Entschuldigen**.
@@ -37,9 +39,17 @@ Ohne Nutzungsdaten startet Seite 1 oben beginnend im Uhrzeigersinn mit **Winken 
 - **Seite 3:** Umarmen, Liebe, Lächeln, Zwinkern, Schmunzeln, Gratulieren, Willkommen, Flirten.
 - **Seite 4:** Hilfe!, Folgt mir!, Warten, Achselzucken, Bitten, Wütend, Langweilen, Brüllen.
 
-Die Liste ist zusätzlich mit den aus Forever **1.60.1.70938** extrahierten Tabellen [EmotesText](https://wago.tools/db2/EmotesText?build=1.60.1.70938) und [EmotesTextData](https://wago.tools/db2/EmotesTextData?build=1.60.1.70938) abgeglichen: Alle 32 Tokens haben einen Datensatz und passende Chattexte. **Umarmen, Liebe, Lächeln, Zwinkern, Entschuldigen und Langweilen** haben dort keine Charakteranimation (`EmoteID = 0`). Sie bleiben als gültige Textemotes enthalten. `/wheely list` und der Bedienhinweis beim Auswählen kennzeichnen sie mit **„nur Chattext“**.
+Die Liste ist zusätzlich mit den aus Forever **1.60.1.70938** extrahierten Tabellen [EmotesText](https://wago.tools/db2/EmotesText?build=1.60.1.70938) und [EmotesTextData](https://wago.tools/db2/EmotesTextData?build=1.60.1.70938) abgeglichen: Alle 32 Tokens haben einen Datensatz und passende Chattexte. **Umarmen, Liebe, Lächeln, Zwinkern, Entschuldigen und Langweilen** haben dort keine Charakteranimation (`EmoteID = 0`). Sie bleiben als gültige Textemotes enthalten. `/wheely list` kennzeichnet sie mit **„nur Chattext“**.
 
 Die Tabellen belegen die Clientdaten, keine vollständige Ingame-Funktionsprüfung für jede Rasse, Gestalt und Spielsituation. Eine eingetragene Animation garantiert insbesondere keine hörbare Sprachausgabe.
+
+## Mouseover-Ziele
+
+Bewege die Maus über einen Spieler, NPC oder dessen Einheitenframe und öffne Wheely. Das dortige Mouseover-Ziel bleibt für diese Ringöffnung gespeichert, auch wenn du danach die Maus zu einem Emote bewegst oder die Seite wechselst. Forever liefert Vorname und Nachname; Wheely setzt sie mit Blizzards Forever-Formatter zu einem vollständigen Namen zusammen (beispielsweise `Azazel Malak`). Es hängt keinen vermeintlichen Realm an. Wheely ändert dafür weder das ausgewählte Ziel noch den Fokus.
+
+Seit 0.5.2 unterscheidet die Erfassung mit `UnitIsPlayer("mouseover")` zwischen Spielern und NPCs. Für Spieler bleibt die Vollnamensformatierung erhalten. Für NPCs wird ausschließlich der erste Rückgabewert von `UnitName("mouseover")` verwendet, einschließlich möglicher Leerzeichen im NPC-Namen. Ein von `UnitFullName` gelieferter Serverbestandteil wird nicht als NPC-Namensbestandteil verwendet. NPCs benötigen keinen Spielernamen-Formatter.
+
+Ohne Mouseover wird kein expliziter Zielname übergeben; dann gelten die normalen Zielregeln des Spiels. Ist ein vorhandenes Mouseover-Ziel nicht lesbar oder seine Identität eingeschränkt, bricht Wheely das Emote mit einem Hinweis ab. Es wird dann kein anderes Ziel als Ersatz benutzt. Beim Schließen wird der gespeicherte Name gelöscht und nicht in den Einstellungen gespeichert. Die eigentliche Namensauflösung und die Reichweiten-/Emote-Regeln bleiben beim Spiel.
 
 ## Mitlernen
 
@@ -82,7 +92,7 @@ Alle 32 Emotes wurden gegen [Blizzards Token-Katalog](https://github.com/Gethe/w
 
 Der zusätzliche Datenabgleich in 0.4.3 prüft pro Token Datenbank-ID, Animationszuordnung und vorhandene Textvarianten. `tests/fixtures/forever-emote-data.lua` hält die extrahierten Werte, die buildgebundenen Download-URLs und die SHA-256-Hashes der beiden CSV-Dateien fest. Lua-Tokenindizes und Datenbank-IDs werden dabei getrennt behandelt. Es wurden keine weiteren ungültigen Einträge im aktuellen 32er-Katalog gefunden und keine gültigen Textemotes entfernt.
 
-Wheely verändert eigene gewöhnliche Frames, ohne SecureActionButton-Templates oder geschützte Aktionsattribute. Es verarbeitet keine Unit-, Kampf- oder Aura-Daten. Die Prüfung bestätigt Quellenverträge und Offline-Verhalten; sie enthält keinen neuen Ingame-Test von Taint, Hardwareeingaben, Kampfsperren oder Texturverfügbarkeit.
+Wheely verändert eigene gewöhnliche Frames, ohne SecureActionButton-Templates oder geschützte Aktionsattribute. Seit 0.5.0 verwendet es für Mouseover `UnitExists("mouseover")` und `UnitFullName("mouseover")` gemäß dem [Forever-Unit-Vertrag](https://github.com/Gethe/wow-ui-source/blob/bebcb6bf309cf41b41bd74f8ca651e6a105b2676/Interface/AddOns/Blizzard_APIDocumentationGenerated/UnitDocumentation.lua). Vorhandene Identitätssperren werden über `C_Secrets.ShouldUnitIdentityBeSecret` berücksichtigt und die Rückgaben vor Vergleichen oder Verkettung mit `issecretvalue` geprüft. Der lesbare Name geht als zweites Argument `targetName` an `C_ChatInfo.PerformEmote`; es erfolgen keine geschützten Zielwechsel. Kampf- oder Aura-Daten werden nicht gelesen. Die Prüfung bestätigt Quellenverträge und Offline-Verhalten; sie enthält keinen neuen Ingame-Test von Taint, Hardwareeingaben, Kampfsperren oder Texturverfügbarkeit.
 
 Logiktests mit simulierter WoW-API, aus dem Repository-Verzeichnis:
 
@@ -93,3 +103,5 @@ lua tests/run.lua
 Die Tests laufen mit Lua 5.1 und prüfen Richtungswahl, Totzone, UI-Skalierung, Bildschirmränder, Halten/Loslassen, Klicks, Abbruch, Einstellungen, API-Sperren, Migration alter Belegungen, Seitenwechsel sowie Animationsdauer und Unterbrechungen. Zusätzlich prüfen sie Lernzähler, Rangfolge, Gleichstände, doppelte Zuweisungen, unveränderte Positionen während der Auswahl, Speicherung, Zurücksetzen, den kanonischen Emote-Katalog und die Migration alter Token-Namen. Sie ersetzen keinen Test im Spiel.
 
 **Ingame noch zu prüfen:** Laden im konkreten Forever-Build, beide Tastaturbelegungen (auch mit Modifikatortasten), Emotes mit/ohne Ziel, Escape/Rechtsklick, Darstellung bei verschiedenen UI-Skalierungen und Verhalten bei clientseitigen Sperren.
+
+Die Mouseover-Tests verwenden seit 0.5.1 eine aus [Blizzards Camelot-NameUtil](https://github.com/Gethe/wow-ui-source/blob/bebcb6bf309cf41b41bd74f8ca651e6a105b2676/Interface/AddOns/Blizzard_FrameXMLUtil/Camelot/NameUtil.lua) übernommene Formatter-Fixture. `NameUtil.GetFullNameWithoutRealm` berücksichtigt den nativen `CHARACTERNAME_SURNAME_SEPARATOR`; der [TOC-Ladepfad](https://github.com/Gethe/wow-ui-source/blob/bebcb6bf309cf41b41bd74f8ca651e6a105b2676/Interface/AddOns/Blizzard_FrameXMLUtil/Blizzard_FrameXMLUtil.toc) wählt diese Implementierung ausdrücklich für Camelot. Der generische Name-Realm-Test aus 0.5.0 war für Forever falsch und ist ersetzt. Geprüft werden Vor-/Nachnamen, NPCs, fehlende Ziele, Seitenwechsel, Abbruch, fehlende Formatierung, der Legacy-Fallback und eingeschränkte Identitäten. Secret-Sentinels sind keine echten nativen Secret Values. Das Erfassen von Welt-/Frame-Mouseover und die tatsächliche Emote-Namensauflösung sind zusätzlich im Spiel zu prüfen.

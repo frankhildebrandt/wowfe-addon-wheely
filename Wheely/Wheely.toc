@@ -3,7 +3,7 @@
 ## Notes: A mouse-centered emote wheel. Hold, point, release.
 ## Notes-deDE: Emote-Ring an der Maus. Taste halten, zeigen, loslassen.
 ## Author: Frank
-## Version: 0.4.3
+## Version: 0.5.2
 ## SavedVariables: WheelyDB
 
 Data.lua
