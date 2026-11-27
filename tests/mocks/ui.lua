@@ -16,7 +16,7 @@ end
 local function Animation(kind, owner)
     local animation = { kind = kind, target = owner }
     function animation:SetTarget(target) self.target = target end
-    for _, setter in ipairs({ 'FromAlpha', 'ToAlpha', 'ScaleFrom', 'ScaleTo', 'Origin',
+    for _, setter in ipairs({ 'FromAlpha', 'ToAlpha', 'ScaleFrom', 'ScaleTo', 'Origin', 'Offset',
         'Duration', 'Order', 'Smoothing' }) do
         animation['Set' .. setter] = function(self, ...) self[setter] = { ... } end
     end
@@ -56,7 +56,9 @@ local function Region()
     function region:SetTextColor(...) self.textColor = { ... } end
     function region:SetVertexColor(...) self.vertexColor = { ... } end
     function region:SetBlendMode(mode) self.blendMode = mode end
-    for _, method in ipairs({ 'SetPoint', 'SetAllPoints', 'SetSize', 'SetWidth', 'SetJustifyH', 'SetWordWrap',
+    function region:SetPoint(...) self.point = { ... } end
+    function region:SetSize(width, height) self.width, self.height = width, height end
+    for _, method in ipairs({ 'SetAllPoints', 'SetWidth', 'SetJustifyH', 'SetWordWrap',
         'SetShadowColor', 'SetShadowOffset' }) do
         region[method] = function() end
     end

@@ -3,22 +3,22 @@ local theme = {}
 ns.Theme = theme
 
 -- Every texture is referenced by Blizzard's own Forever UI (see tests/theme.lua).
+-- Most files do not center their artwork: x/y is the measured center of the drawn
+-- circle in file pixels (y downwards), radius its outer edge, inner the ring's hole.
 local ART = {
-    ring = "Interface\\Minimap\\MiniMap-TrackingBorder",
-    mask = "Interface\\CharacterFrame\\TempPortraitAlphaMask",
-    highlight = "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight",
-    glow = "Interface\\TutorialFrame\\minimap-glow",
-    bling = "Interface\\Cooldown\\star4",
+    ring = { path = "Interface\\Minimap\\MiniMap-TrackingBorder", size = 64, x = 19.8, y = 18.9, radius = 15.8, inner = 12.5 },
+    glow = { path = "Interface\\TutorialFrame\\minimap-glow", size = 256, x = 93.6, y = 93.6, radius = 72.3 },
+    highlight = { path = "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", size = 32, x = 16, y = 15.1, radius = 11.9 },
+    bling = { path = "Interface\\Cooldown\\star4", size = 128, x = 62.9, y = 60.1, radius = 36.8 },
 }
+local MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+theme.Art = ART
 local GOLD, GREY, WHITE = { 1, 0.82, 0 }, { 0.6, 0.6, 0.6 }, { 1, 1, 1 }
 
--- Classic minimap-button proportions (31 px button, 53 px ring at TOPLEFT,
--- 20 px hole at 7/-5), scaled up so emote icons stay readable.
-local SCALE = 1.8
-local SIZE = 31 * SCALE
-local RING = 53 * SCALE
-local HOLE = 20 * SCALE
-local HOLE_X, HOLE_Y = 1.5 * SCALE, 0.5 * SCALE
+-- Outer radius of the brass ring on screen; everything else is derived from it.
+local RADIUS = 26
+local RING_SCALE = RADIUS / ART.ring.radius
+local ICON = 2 * (ART.ring.inner * RING_SCALE + 1)
 
 function theme.Label(parent, font, x, y, width)
     local label = parent:CreateFontString(nil, "OVERLAY", font)
@@ -46,28 +46,31 @@ function theme.Panel(parent, width, height, y)
     return panel
 end
 
--- Center a square texture on the ring's hole, where the icon sits.
-local function HoleTexture(node, layer, subLevel, path, size)
+-- Scale and offset a texture so its drawn circle is centered on the node with the given radius.
+local function Fit(node, layer, subLevel, art, radius)
     local texture = node:CreateTexture(nil, layer, nil, subLevel)
-    texture:SetPoint("CENTER", node, "CENTER", HOLE_X, HOLE_Y)
-    texture:SetSize(size, size)
-    texture:SetTexture(path)
+    local scale = radius / art.radius
+    texture:SetSize(art.size * scale, art.size * scale)
+    texture:SetPoint("CENTER", node, "CENTER", (art.size / 2 - art.x) * scale, (art.y - art.size / 2) * scale)
+    texture:SetTexture(art.path)
     return texture
 end
 
--- Same as HoleTexture, blended additively like Blizzard's highlights and flashes.
-local function GlowTexture(node, subLevel, path, size, layer)
-    local texture = HoleTexture(node, layer or "OVERLAY", subLevel, path, size)
+-- Same as Fit, blended additively like Blizzard's highlights and flashes.
+local function Glow(node, layer, subLevel, art, radius)
+    local texture = Fit(node, layer, subLevel, art, radius)
     texture:SetBlendMode("ADD")
     return texture
 end
 
--- Round, trimmed icon; the mask survives later SetTexture calls on page changes.
+-- Round, trimmed icon filling the ring's hole; the mask survives later SetTexture calls.
 local function RoundIcon(node)
-    local icon = HoleTexture(node, "ARTWORK", 0, nil, HOLE)
+    local icon = node:CreateTexture(nil, "ARTWORK", nil, 0)
+    icon:SetSize(ICON, ICON)
+    icon:SetPoint("CENTER", node, "CENTER", 0, 0)
     icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     local mask = node:CreateMaskTexture()
-    mask:SetTexture(ART.mask, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetTexture(MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetAllPoints(icon)
     icon:AddMaskTexture(mask)
     return icon
@@ -75,35 +78,29 @@ end
 
 -- Soft dark disc below the ring so icons stay readable over bright scenery.
 local function Shadow(node)
-    local shadow = HoleTexture(node, "BACKGROUND", 0, ART.mask, SIZE + 6)
-    shadow:SetPoint("CENTER", node, "CENTER", HOLE_X + 2, HOLE_Y - 3)
+    local shadow = node:CreateTexture(nil, "BACKGROUND", nil, 0)
+    shadow:SetSize(2 * RADIUS + 6, 2 * RADIUS + 6)
+    shadow:SetPoint("CENTER", node, "CENTER", 2, -3)
+    shadow:SetTexture(MASK)
     shadow:SetVertexColor(0, 0, 0, 0.6)
     return shadow
-end
-
-local function Ring(node)
-    local ring = node:CreateTexture(nil, "OVERLAY", nil, 0)
-    ring:SetPoint("TOPLEFT", node, "TOPLEFT", 0, 0)
-    ring:SetSize(RING, RING)
-    ring:SetTexture(ART.ring)
-    return ring
 end
 
 -- A round minimap-style emote button without any secure button behavior.
 function theme.Node(parent, index)
     local node = CreateFrame("Frame", nil, parent)
-    node:SetSize(SIZE, SIZE)
+    node:SetSize(2 * RADIUS, 2 * RADIUS)
     node:SetPoint("CENTER", parent, "CENTER", ns.Geometry.Offset(index))
     node.shadow = Shadow(node)
     node.icon = RoundIcon(node)
-    node.highlight = GlowTexture(node, 1, ART.highlight, HOLE * 1.2, "ARTWORK")
-    node.ring = Ring(node)
-    node.glow = GlowTexture(node, 1, ART.glow, SIZE * 1.4)
+    node.highlight = Glow(node, "ARTWORK", 1, ART.highlight, ICON / 2)
+    node.ring = Fit(node, "OVERLAY", 0, ART.ring, RADIUS)
+    node.glow = Glow(node, "OVERLAY", 1, ART.glow, RADIUS + 2)
     node.glow:SetVertexColor(GOLD[1], GOLD[2], GOLD[3])
-    node.bling = GlowTexture(node, 2, ART.bling, SIZE * 1.5)
+    node.bling = Glow(node, "OVERLAY", 2, ART.bling, RADIUS * 1.5)
     node.bling:SetAlpha(0)
-    node.label = theme.Label(node, "GameFontNormalSmall", 0, -(SIZE / 2 + 9), 104)
-    node.number = theme.Label(node, "NumberFontNormalSmallGray", SIZE / 2 - 2, SIZE / 2 - 2, 24)
+    node.label = theme.Label(node, "GameFontNormalSmall", 0, -(RADIUS + 9), 104)
+    node.number = theme.Label(node, "NumberFontNormalSmallGray", RADIUS - 2, RADIUS - 2, 24)
     node.number:SetJustifyH("RIGHT")
     return node
 end

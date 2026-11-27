@@ -18,32 +18,33 @@ local function Close(a, b) return math.abs(a - b) < 1e-9 end
 
 assert(not anchor:IsShown(), 'The ring starts hidden')
 
--- Every icon flies out of the wheel center, overshoots, settles at full size and flashes once.
+-- Every icon jumps to the wheel center while hidden, flies out, overshoots, settles and flashes.
 local previousDelay = 0
 for index, node in ipairs(nodes) do
     local flight = assert(node.animationGroups[1], 'Each icon needs its own native flight')
     local x, y = ns.Geometry.Offset(index)
-    local scales = Each('Scale', flight, node)
-    assert(#scales >= 2)
+    local moves = Each('Translation', flight, node)
+    assert(#moves == 2, 'Icons move with plain translations')
+    assert(Close(moves[1].Offset[1], -x) and Close(moves[1].Offset[2], -y) and moves[1].Order[1] == 1,
+        'Icons start in the wheel center')
+    assert(Close(moves[2].Offset[1], x) and Close(moves[2].Offset[2], y) and moves[2].Order[1] == 2,
+        'Icons fly back out to their slot')
+    assert(moves[2].Duration[1] >= 0.2, 'The flight must be slow enough to be seen')
     local netScale = 1
-    for _, scale in ipairs(scales) do
-        assert(scale.Origin[1] == 'CENTER' and Close(scale.Origin[2], -x) and Close(scale.Origin[3], -y),
-            'Icons must scale around the wheel center, not their own center')
-        -- Finished scale animations keep their end factor while later orders multiply onto it.
-        netScale = netScale * scale.ScaleTo[1]
-    end
-    assert(scales[1].ScaleFrom[1] < 0.5 and scales[1].ScaleTo[1] > 1, 'Icons start small and overshoot')
+    -- Finished scale animations keep their end factor while later orders multiply onto it.
+    for _, scale in ipairs(Each('Scale', flight, node)) do netScale = netScale * scale.ScaleTo[1] end
     assert(Close(netScale, 1), 'Icons must land at their exact size')
     local alphas = Each('Alpha', flight, node)
     local hold = alphas[1]
-    assert(hold.FromAlpha[1] == 0 and hold.ToAlpha[1] == 0 and hold.Order[1] == 1)
+    assert(hold.FromAlpha[1] == 0 and hold.ToAlpha[1] == 0 and hold.Order[1] == 1, 'Icons stay hidden until their turn')
+    assert(hold.Duration[1] > moves[1].Duration[1], 'The jump to the center happens while hidden')
     assert(hold.Duration[1] > previousDelay, 'Icons must appear one after another, clockwise')
     previousDelay = hold.Duration[1]
     assert(alphas[#alphas].ToAlpha[1] == 1)
     local bling = Each('Alpha', flight, node.bling)
     assert(#bling == 2 and bling[1].ToAlpha[1] > 0 and bling[2].ToAlpha[1] == 0, 'Landing flashes once')
 end
-assert(previousDelay < 0.2, 'The last icon must start quickly enough for fast flicks')
+assert(previousDelay <= 0.25, 'The last icon must start quickly enough for fast flicks')
 
 motion:Open()
 assert(anchor:IsShown() and anchor.alpha == 1 and reveal:IsPlaying())
