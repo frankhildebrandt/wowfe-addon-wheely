@@ -8,6 +8,8 @@ Ein Emote-Ring für **World of Warcraft: Forever**, ohne zusätzliche Bibliothek
 
 Wheely verwendet ausschließlich Texturen, die Blizzards eigenes Forever-UI (1.60.1.70938) selbst referenziert. Damit ist sichergestellt, dass der Client sie mitliefert. Jedes Emote sitzt in einem **runden Button im Stil der Minimap-Knöpfe**: Messingring (`MiniMap-TrackingBorder`), rund maskiertes Icon (`TempPortraitAlphaMask`) mit abgeschnittenem quadratischem Icon-Rand und ein dunkler Schlagschatten, damit die Icons auch vor hellen Landschaften lesbar bleiben. Die Auswahl leuchtet golden (`minimap-glow`) mit dem Minimap-Highlight darüber. Die Mitte ist eine dunkle Tooltip-Fläche mit dem originalen Tooltip-Rand. Eigene Bilddateien werden nicht benötigt. Die Flächen zwischen den Emotes bleiben frei, damit die Spielwelt sichtbar ist.
 
+Die meisten dieser Dateien zeichnen ihren Kreis nicht mittig (der Auswahlglanz liegt z. B. oben links in einer 256-px-Fläche). Wheely platziert deshalb jede Textur nach dem aus der Clientdatei vermessenen Kreiszentrum und -radius (`Theme.Art`), nicht nach der Dateimitte.
+
 Bis 0.5.2 nutzte die Auswahl `UI-ActionButton-Border`. Diese Textur wird im Forever-UI nirgends referenziert, ihre Verfügbarkeit war also nicht belegt. Sie ist ersetzt.
 
 Der Ring zeigt keine Bedienhinweise. In der Mitte stehen der Titel, das ausgewählte Emote und die Seitenzahl; die Hilfe bleibt über `/wheely help` abrufbar.
@@ -25,7 +27,7 @@ Der Ring zeigt keine Bedienhinweise. In der Mitte stehen der Titel, das ausgewä
 
 Alternativ die Belegung **Emote-Ring (umschalten)** oder `/wheely` verwenden und mit Linksklick bestätigen. Erneutes Umschalten schließt den Ring.
 
-Beim Öffnen fliegen die Icons **nacheinander im Uhrzeigersinn aus der Mitte** heraus, schießen leicht über ihren Platz hinaus, federn zurück und blitzen beim Landen kurz golden auf (Cooldown-Blitz `star4`). Das letzte Icon startet nach 120 ms. Beim Schließen schrumpft der ganze Ring in 120 ms zur Mitte und blendet aus. Die Eingabe wird sofort freigegeben und ein gewähltes Emote ohne Verzögerung ausgeführt. Auch Escape spielt die Ausblendanimation ab. Wird der Ring während des Ausblendens erneut geöffnet, startet der Einflug neu.
+Beim Öffnen fliegen die Icons **nacheinander im Uhrzeigersinn aus der Mitte** heraus (240 ms Flug), wachsen dabei, schießen leicht über ihre Größe hinaus, federn zurück und blitzen beim Landen kurz golden auf (Cooldown-Blitz `star4`). Das letzte Icon startet nach 240 ms. Beim Schließen schrumpft der ganze Ring in 120 ms zur Mitte und blendet aus. Die Eingabe wird sofort freigegeben und ein gewähltes Emote ohne Verzögerung ausgeführt. Auch Escape spielt die Ausblendanimation ab. Wird der Ring während des Ausblendens erneut geöffnet, startet der Einflug neu.
 
 ## Performance
 
