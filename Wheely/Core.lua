@@ -102,6 +102,7 @@ local function SlashCommand(input)
         end
         wheel:Hide()
         WheelyDB.slots[slot] = token
+        ns.InvalidateRanking()
         Message(text.saved)
     end
 end
@@ -114,6 +115,7 @@ events:SetScript("OnEvent", function(self, _, name)
     WheelyDB.slots = ns.LoadSlots(WheelyDB.slots, WheelyDB.layoutVersion)
     WheelyDB.layoutVersion = 1
     WheelyDB.usage = ns.NormalizeUsage(WheelyDB.usage)
+    ns.InvalidateRanking()
     ns.ready = true
     SLASH_WHEELY1 = "/wheely"
     SlashCmdList.WHEELY = SlashCommand

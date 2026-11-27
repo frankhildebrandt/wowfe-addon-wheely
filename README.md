@@ -6,7 +6,9 @@ Ein Emote-Ring für **World of Warcraft: Forever**, ohne zusätzliche Bibliothek
 
 ## Optik
 
-Wheely verwendet die im Client enthaltenen klassischen WoW-Texturen: Aktionsleisten-Rahmen (`UI-Quickslot2`), goldenen Auswahlglanz (`UI-ActionButton-Border`) und dunkle Tooltip-Flächen mit dem originalen Tooltip-Rand. Dazu kommen WoW-Schriften, goldene Emote-Namen und größere, unverfälscht farbige Icons. Eigene Bilddateien werden nicht benötigt. Die Flächen zwischen den Emotes bleiben frei, damit die Spielwelt sichtbar ist.
+Wheely verwendet ausschließlich Texturen, die Blizzards eigenes Forever-UI (1.60.1.70938) selbst referenziert. Damit ist sichergestellt, dass der Client sie mitliefert. Jedes Emote sitzt in einem **runden Button im Stil der Minimap-Knöpfe**: Messingring (`MiniMap-TrackingBorder`), rund maskiertes Icon (`TempPortraitAlphaMask`) mit abgeschnittenem quadratischem Icon-Rand und ein dunkler Schlagschatten, damit die Icons auch vor hellen Landschaften lesbar bleiben. Die Auswahl leuchtet golden (`minimap-glow`) mit dem Minimap-Highlight darüber. Die Mitte ist eine dunkle Tooltip-Fläche mit dem originalen Tooltip-Rand. Eigene Bilddateien werden nicht benötigt. Die Flächen zwischen den Emotes bleiben frei, damit die Spielwelt sichtbar ist.
+
+Bis 0.5.2 nutzte die Auswahl `UI-ActionButton-Border`. Diese Textur wird im Forever-UI nirgends referenziert, ihre Verfügbarkeit war also nicht belegt. Sie ist ersetzt.
 
 Der Ring zeigt keine Bedienhinweise. In der Mitte stehen der Titel, das ausgewählte Emote und die Seitenzahl; die Hilfe bleibt über `/wheely help` abrufbar.
 
@@ -23,7 +25,15 @@ Der Ring zeigt keine Bedienhinweise. In der Mitte stehen der Titel, das ausgewä
 
 Alternativ die Belegung **Emote-Ring (umschalten)** oder `/wheely` verwenden und mit Linksklick bestätigen. Erneutes Umschalten schließt den Ring.
 
-Der Ring blendet sich in 160 ms ein, während sich die Emotes nach außen bewegen. Beim Schließen zieht er sich in 120 ms zusammen und blendet aus. Die Eingabe wird sofort freigegeben und ein gewähltes Emote ohne Verzögerung ausgeführt. Auch Escape spielt die Ausblendanimation ab.
+Beim Öffnen fliegen die Icons **nacheinander im Uhrzeigersinn aus der Mitte** heraus, schießen leicht über ihren Platz hinaus, federn zurück und blitzen beim Landen kurz golden auf (Cooldown-Blitz `star4`). Das letzte Icon startet nach 120 ms. Beim Schließen schrumpft der ganze Ring in 120 ms zur Mitte und blendet aus. Die Eingabe wird sofort freigegeben und ein gewähltes Emote ohne Verzögerung ausgeführt. Auch Escape spielt die Ausblendanimation ab. Wird der Ring während des Ausblendens erneut geöffnet, startet der Einflug neu.
+
+## Performance
+
+- **Animationen laufen nativ:** Einflug, Landeblitz und Ausblenden sind WoW-`AnimationGroup`s. Der Client rechnet sie selbst, pro Frame läuft dafür kein Lua.
+- **Ruhende Maus kostet fast nichts:** Solange der Ring offen ist, fragt Wheely pro Frame nur `GetCursorPosition()` ab. Erst wenn sich der Zeiger bewegt, wird der Sektor berechnet.
+- **Nur Änderungen werden gezeichnet:** Ein Auswahlwechsel schaltet die Hervorhebung von genau zwei Buttons um. Icons und Beschriftungen werden nur beim Öffnen und beim Seitenwechsel gesetzt.
+- **Mitlernen nur bei Bedarf:** Die Rangfolge wird erst nach einem bestätigten Emote, `/wheely set` oder dem Laden neu berechnet, nicht bei jedem Öffnen.
+- Die UI-Skalierung wird beim Öffnen einmal gelesen. Ändert sie sich, schließt Wheely den Ring ohnehin.
 
 Mit **Rechtsklick** öffnest du die nächste der **vier Seiten mit je acht Emotes**. Das **Mausrad** wechselt weiterhin vorwärts und rückwärts. Die Mitte zeigt die aktuelle Seite an. Nach der letzten Seite folgt wieder die erste; jedes erneute Öffnen beginnt auf Seite 1. Die kleinen Zahlen an den Emotes entsprechen ihren Plätzen für `/wheely set`.
 
@@ -97,11 +107,12 @@ Wheely verändert eigene gewöhnliche Frames, ohne SecureActionButton-Templates 
 Logiktests mit simulierter WoW-API, aus dem Repository-Verzeichnis:
 
 ```sh
-lua tests/run.lua
+lua tests/run.lua      # Lua 5.1
+luajit tests/run.lua   # gleichwertig, z. B. per `brew install luajit`
 ```
 
-Die Tests laufen mit Lua 5.1 und prüfen Richtungswahl, Totzone, UI-Skalierung, Bildschirmränder, Halten/Loslassen, Klicks, Abbruch, Einstellungen, API-Sperren, Migration alter Belegungen, Seitenwechsel sowie Animationsdauer und Unterbrechungen. Zusätzlich prüfen sie Lernzähler, Rangfolge, Gleichstände, doppelte Zuweisungen, unveränderte Positionen während der Auswahl, Speicherung, Zurücksetzen, den kanonischen Emote-Katalog und die Migration alter Token-Namen. Sie ersetzen keinen Test im Spiel.
+Die Tests prüfen Richtungswahl, Totzone, UI-Skalierung, Bildschirmränder, Halten/Loslassen, Klicks, Abbruch, Einstellungen, API-Sperren, Migration alter Belegungen, Seitenwechsel sowie Aufbau und Ablauf der nativen Animationen (Staffelung, Ursprung in der Ringmitte, exakte Endgröße, Landeblitz, Ausblenden, Neustart, kein `OnUpdate`). Die Performance-Tests sichern ab, dass eine ruhende Maus keine Geometrie berechnet, Auswahlwechsel keine Texturen neu laden und das Ranking nur nach Änderungen läuft. Ein Theme-Test erlaubt nur Texturpfade, die im Forever-UI belegt sind. Zusätzlich prüfen sie Lernzähler, Rangfolge, Gleichstände, doppelte Zuweisungen, unveränderte Positionen während der Auswahl, Speicherung, Zurücksetzen, den kanonischen Emote-Katalog und die Migration alter Token-Namen. Sie ersetzen keinen Test im Spiel.
 
-**Ingame noch zu prüfen:** Laden im konkreten Forever-Build, beide Tastaturbelegungen (auch mit Modifikatortasten), Emotes mit/ohne Ziel, Escape/Rechtsklick, Darstellung bei verschiedenen UI-Skalierungen und Verhalten bei clientseitigen Sperren.
+**Ingame noch zu prüfen:** Laden im konkreten Forever-Build, beide Tastaturbelegungen (auch mit Modifikatortasten), Emotes mit/ohne Ziel, Escape/Rechtsklick, Sitz des Icons im Minimap-Ring, Wirkung von Einflug und Landeblitz, Darstellung bei verschiedenen UI-Skalierungen und Verhalten bei clientseitigen Sperren.
 
 Die Mouseover-Tests verwenden seit 0.5.1 eine aus [Blizzards Camelot-NameUtil](https://github.com/Gethe/wow-ui-source/blob/bebcb6bf309cf41b41bd74f8ca651e6a105b2676/Interface/AddOns/Blizzard_FrameXMLUtil/Camelot/NameUtil.lua) übernommene Formatter-Fixture. `NameUtil.GetFullNameWithoutRealm` berücksichtigt den nativen `CHARACTERNAME_SURNAME_SEPARATOR`; der [TOC-Ladepfad](https://github.com/Gethe/wow-ui-source/blob/bebcb6bf309cf41b41bd74f8ca651e6a105b2676/Interface/AddOns/Blizzard_FrameXMLUtil/Blizzard_FrameXMLUtil.toc) wählt diese Implementierung ausdrücklich für Camelot. Der generische Name-Realm-Test aus 0.5.0 war für Forever falsch und ist ersetzt. Geprüft werden Vor-/Nachnamen, NPCs, fehlende Ziele, Seitenwechsel, Abbruch, fehlende Formatierung, der Legacy-Fallback und eingeschränkte Identitäten. Secret-Sentinels sind keine echten nativen Secret Values. Das Erfassen von Welt-/Frame-Mouseover und die tatsächliche Emote-Namensauflösung sind zusätzlich im Spiel zu prüfen.
