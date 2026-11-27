@@ -1,46 +1,13 @@
 -- Run from the repository root: lua tests/run.lua (Lua 5.1).
-local ns, frames, calls, messages = {}, {}, {}, {}
+local ns, calls, messages = {}, {}, {}
 local x, y, scale, restricted = 500, 400, 1, false
-local function noop() end
-local function region()
-    local methods = {}
-    for _, method in ipairs({ 'SetPoint', 'SetWidth', 'SetJustifyH', 'SetWordWrap',
-        'SetShadowColor', 'SetShadowOffset', 'SetText', 'SetTextColor', 'SetSize',
-        'SetTexture', 'SetVertexColor', 'SetBlendMode', 'SetAlpha', 'SetShown' }) do
-        methods[method] = noop
-    end
-    return setmetatable({}, { __index = function(_, method)
-        assert(methods[method], 'Unexpected region method: ' .. method)
-        return methods[method]
-    end })
-end
-function CreateFrame(_, name)
-    local f = { scripts = {}, shown = true }
-    function f:SetScript(event, callback) self.scripts[event] = callback end
-    function f:Show() self.shown = true end
-    function f:IsShown() return self.shown end
-    function f:Hide()
-        local wasShown = self.shown
-        self.shown = false
-        if wasShown and self.scripts.OnHide then self.scripts.OnHide(self) end
-    end
-    function f:CreateTexture() return region() end
-    function f:CreateFontString() return region() end
-    function f:GetEffectiveScale() return scale end
-    function f:GetWidth() return 1000 end
-    function f:GetHeight() return 800 end
-    function f:SetAlpha(alpha) self.alpha = alpha end
-    for _, method in ipairs({ 'SetAllPoints', 'SetFrameStrata', 'EnableMouse', 'SetSize',
-        'SetPoint', 'SetBackdrop', 'SetBackdropColor', 'SetBackdropBorderColor', 'EnableMouseWheel',
-        'ClearAllPoints', 'RegisterEvent', 'UnregisterEvent' }) do f[method] = noop end
-    frames[#frames + 1] = f
-    if name then _G[name] = f end
-    return f
-end
+local ui = assert(loadfile('tests/mocks/ui.lua'))()
+local frames = ui.frames
 function GetLocale() return 'deDE' end
 function GetCursorPosition() return x, y end
 function UnitExists(unit) assert(unit == 'mouseover'); return false end
 UIParent = CreateFrame('Frame')
+function UIParent:GetEffectiveScale() return scale end
 UISpecialFrames, SlashCmdList = {}, {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, message) messages[#messages + 1] = message end }
 C_ChatInfo = {
@@ -162,22 +129,8 @@ for _, token in ipairs(ns.Defaults) do
     seen[token] = true
 end
 
--- Test timing, interruption and cleanup independently of game rendering.
-local visual = CreateFrame('Frame')
-local expansion
-local motion = ns.CreateMotion(visual, function(value) expansion = value end)
-assert(not visual:IsShown() and visual.alpha == 0)
-motion:To(1); assert(visual:IsShown() and visual.alpha == 0)
-motion:Update(0.08); assert(visual.alpha > 0 and visual.alpha < 1 and expansion < 1)
-motion:To(0)
-local interruptedAlpha = visual.alpha
-motion:Update(0.03); assert(visual.alpha < interruptedAlpha)
-interruptedAlpha = visual.alpha
-motion:To(1); assert(visual.alpha == interruptedAlpha, 'Reopening must not jump in opacity')
-motion:Update(1); assert(visual.alpha == 1 and expansion == 1 and not visual.scripts.OnUpdate)
-motion:To(0); motion:Update(1)
-assert(not visual:IsShown() and visual.alpha == 0 and not visual.scripts.OnUpdate)
-motion:To(1); motion:Finish(); assert(not visual:IsShown() and not visual.scripts.OnUpdate)
+assert(loadfile('tests/motion.lua'))(ns)
+assert(loadfile('tests/theme.lua'))(ns)
 assert(loadfile('tests/learning.lua'))(ns, w, function(cx, cy) x, y = cx, cy end)
 C_ChatInfo = { PerformEmote = function(token) calls[#calls + 1] = token; return false end }
 x, y = 500, 400
@@ -192,5 +145,6 @@ assert(calls[#calls] == expectedToken and #calls == beforePageClick + 1 and not 
 assert(WheelyDB.usage[expectedToken] == 1, 'Right click must only navigate; release confirms the new page')
 assert(loadfile('tests/emotes.lua'))(ns, events)
 assert(loadfile('tests/targeting.lua'))(ns, w, function(cx, cy) x, y = cx, cy end)
+assert(loadfile('tests/performance.lua'))(ns, w, function(cx, cy) x, y = cx, cy end, ui)
 print('PASS: geometry, initialization, hold/release, scale, edges, clicks, cancellation, settings, API restrictions')
-print('PASS: settings migration, 32 emotes, page selection/wraparound, animation timing and interruptions')
+print('PASS: settings migration, 32 emotes, page selection/wraparound, native animations')

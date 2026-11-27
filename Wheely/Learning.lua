@@ -12,8 +12,23 @@ function ns.NormalizeUsage(saved)
     return usage
 end
 
+-- Slots are re-ranked lazily: only after usage or assignments changed.
+ns.rankingStale = true
+
+function ns.InvalidateRanking()
+    ns.rankingStale = true
+end
+
 function ns.RecordUse(token)
     WheelyDB.usage[token] = (WheelyDB.usage[token] or 0) + 1
+    ns.InvalidateRanking()
+end
+
+-- Apply learned ranking to the saved slots if anything changed since the last ranking.
+function ns.RefreshRanking()
+    if not ns.rankingStale then return end
+    WheelyDB.slots = ns.LearnSlots(WheelyDB.slots, WheelyDB.usage)
+    ns.rankingStale = false
 end
 
 -- Promote the eight most used distinct emotes; keep ties and other pages stable.

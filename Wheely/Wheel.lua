@@ -1,5 +1,8 @@
 local _, ns = ...
 local text, geometry, theme = ns.Text, ns.Geometry, ns.Theme
+local GetCursorPosition, format = GetCursorPosition, string.format
+local ARM_DISTANCE_SQUARED = 8 * 8
+
 local wheel = CreateFrame("Frame", "WheelyWheel", UIParent)
 ns.Wheel = wheel
 wheel:SetAllPoints(UIParent)
@@ -22,65 +25,70 @@ local nodes = {}
 for index = 1, ns.SlotsPerPage do
     nodes[index] = theme.Node(anchor, index)
 end
-
-local motion = ns.CreateMotion(anchor, function(expansion)
-    for index, node in ipairs(nodes) do
-        local x, y = geometry.Offset(index)
-        node:ClearAllPoints()
-        node:SetPoint("CENTER", anchor, "CENTER", x * expansion, y * expansion)
-    end
-end)
+local motion = ns.CreateMotion(anchor, center, nodes)
 
 function wheel:SlotIndex(index)
     return ((self.page or 1) - 1) * ns.SlotsPerPage + index
 end
 
-function wheel:Refresh()
+function wheel:EmoteAt(index)
+    return ns.Emotes[WheelyDB.slots[self:SlotIndex(index)]]
+end
+
+-- Paint all icons of the current page; selection changes never repaint.
+function wheel:ShowPage()
     for index, node in ipairs(nodes) do
-        local slot = self:SlotIndex(index)
-        local emote = ns.Emotes[WheelyDB.slots[slot]]
-        node.icon:SetTexture(emote.icon)
-        node.label:SetText(emote.label)
-        node.number:SetText(slot)
-        theme.Select(node, self.selected == index)
+        theme.Paint(node, self:EmoteAt(index), self:SlotIndex(index))
     end
-    local selected = self.selected and ns.Emotes[WheelyDB.slots[self:SlotIndex(self.selected)]]
-    current:SetText(selected and selected.label or "")
-    page:SetText(string.format(text.page, self.page, ns.PageCount))
+    page:SetText(format(text.page, self.page, ns.PageCount))
+    local selected = self.selected
+    self.selected = nil
+    self:Select(selected)
+end
+
+-- Move the highlight, touching only the previous and the new node.
+function wheel:Select(index)
+    if self.selected == index then return end
+    if self.selected then theme.Select(nodes[self.selected], false) end
+    self.selected = index
+    if index then theme.Select(nodes[index], true) end
+    current:SetText(index and self:EmoteAt(index).label or "")
 end
 
 function wheel:ChangePage(delta)
     if not self:IsShown() or delta == 0 then return end
     local direction = delta > 0 and -1 or 1
     self.page = (self.page - 1 + direction) % ns.PageCount + 1
-    self:Refresh()
+    self:ShowPage()
 end
 
+-- Runs every frame while open, so it bails out as long as the cursor rests.
 function wheel:UpdateSelection()
-    local x, y = GetCursorPosition()
-    local scale = UIParent:GetEffectiveScale()
-    x, y = x / scale, y / scale
-    if (x - self.openX) ^ 2 + (y - self.openY) ^ 2 >= 8 ^ 2 then self.armed = true end
-    local selected = self.armed and geometry.Sector(x - self.centerX, y - self.centerY) or nil
-    if self.selected ~= selected then
-        self.selected = selected
-        self:Refresh()
+    local rawX, rawY = GetCursorPosition()
+    if rawX == self.cursorX and rawY == self.cursorY then return end
+    self.cursorX, self.cursorY = rawX, rawY
+    local x, y = rawX / self.scale, rawY / self.scale
+    if not self.armed then
+        local dx, dy = x - self.openX, y - self.openY
+        self.armed = dx * dx + dy * dy >= ARM_DISTANCE_SQUARED
     end
+    if self.armed then self:Select(geometry.Sector(x - self.centerX, y - self.centerY)) end
 end
 
 function wheel:Open(held)
     self.targetName, self.targetUnavailable = ns.CaptureMouseover()
-    WheelyDB.slots = ns.LearnSlots(WheelyDB.slots, WheelyDB.usage)
-    local x, y = GetCursorPosition()
-    local scale = UIParent:GetEffectiveScale()
-    self.openX, self.openY, self.armed = x / scale, y / scale, false
-    self.centerX, self.centerY = geometry.ClampCenter(x / scale, y / scale, UIParent:GetWidth(), UIParent:GetHeight())
+    ns.RefreshRanking()
+    local rawX, rawY = GetCursorPosition()
+    self.scale = UIParent:GetEffectiveScale()
+    self.cursorX, self.cursorY = rawX, rawY
+    self.openX, self.openY, self.armed = rawX / self.scale, rawY / self.scale, false
+    self.centerX, self.centerY = geometry.ClampCenter(self.openX, self.openY, UIParent:GetWidth(), UIParent:GetHeight())
     anchor:ClearAllPoints()
     anchor:SetPoint("CENTER", UIParent, "BOTTOMLEFT", self.centerX, self.centerY)
     self.held, self.selected, self.page = held, nil, 1
-    self:Refresh()
+    self:ShowPage()
     self:Show()
-    motion:To(1)
+    motion:Open()
 end
 
 function wheel:Confirm()
@@ -92,8 +100,8 @@ function wheel:Confirm()
     if token then ns.PerformEmote(token, targetName, targetUnavailable) end
 end
 
-wheel:SetScript("OnUpdate", function(self) self:UpdateSelection() end)
-wheel:SetScript("OnMouseWheel", function(self, delta) self:ChangePage(delta) end)
+wheel:SetScript("OnUpdate", wheel.UpdateSelection)
+wheel:SetScript("OnMouseWheel", wheel.ChangePage)
 wheel:SetScript("OnMouseUp", function(self, button)
     if button == "LeftButton" then
         self:Confirm()
@@ -101,10 +109,11 @@ wheel:SetScript("OnMouseUp", function(self, button)
         self:ChangePage(-1)
     end
 end)
+-- Keep the chosen highlight visible while the ring fades; Open repaints anyway.
 wheel:SetScript("OnHide", function(self)
     self.held, self.selected = nil, nil
     self.targetName, self.targetUnavailable = nil, nil
-    motion:To(0)
+    motion:Close()
 end)
 wheel:RegisterEvent("PLAYER_ENTERING_WORLD")
 wheel:RegisterEvent("DISPLAY_SIZE_CHANGED")
