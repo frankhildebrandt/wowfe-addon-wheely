@@ -156,5 +156,6 @@ assert(WheelyDB.usage[expectedToken] == 1, 'Right click must only navigate; rele
 assert(loadfile('tests/emotes.lua'))(ns, events)
 assert(loadfile('tests/targeting.lua'))(ns, w, function(cx, cy) x, y = cx, cy end)
 assert(loadfile('tests/performance.lua'))(ns, w, function(cx, cy) x, y = cx, cy end, ui)
+assert(loadfile('tests/toc.lua'))('Wheely/Wheely.toc')
 print('PASS: geometry, initialization, hold/release, scale, edges, clicks, cancellation, settings, API restrictions')
 print('PASS: settings migration, 96 emotes, page selection/wraparound, native animations')
