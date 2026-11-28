@@ -36,7 +36,7 @@ for index, token in ipairs(learned) do
         if index <= 8 then topRoars = topRoars + 1 end
     end
 end
-assert(topRoars == 1 and allRoars == 2 and #learned == 32, 'Custom duplicates must not crowd the first page')
+assert(topRoars == 1 and allRoars == 2 and #learned == #slots, 'Custom duplicates must not crowd the first page')
 
 -- Exercise real selection, cancellation, API outcomes, reopening and persistence.
 SlashCmdList.WHEELY('reset')
@@ -47,7 +47,8 @@ C_ChatInfo = {
 }
 cursor(500, 400)
 Wheely:OnBinding('down')
-wheel:ChangePage(1) -- Page 4: ROAR is at the northwest position.
+for _ = 2, 4 do wheel:ChangePage(-1) end -- Page 4: ROAR is at the northwest position.
+assert(wheel.page == 4)
 local snapshot = table.concat(WheelyDB.slots, ',')
 cursor(418, 482)
 Wheely:OnBinding('up')
