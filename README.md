@@ -37,7 +37,7 @@ Beim Öffnen fliegen die Icons **nacheinander im Uhrzeigersinn aus der Mitte** h
 - **Mitlernen nur bei Bedarf:** Die Rangfolge wird erst nach einem bestätigten Emote, `/wheely set` oder dem Laden neu berechnet, nicht bei jedem Öffnen.
 - Die UI-Skalierung wird beim Öffnen einmal gelesen. Ändert sie sich, schließt Wheely den Ring ohnehin.
 
-Mit **Rechtsklick** öffnest du die nächste der **vier Seiten mit je acht Emotes**. Das **Mausrad** wechselt weiterhin vorwärts und rückwärts. Die Mitte zeigt die aktuelle Seite an. Nach der letzten Seite folgt wieder die erste; jedes erneute Öffnen beginnt auf Seite 1. Die kleinen Zahlen an den Emotes entsprechen ihren Plätzen für `/wheely set`.
+Mit **Rechtsklick** öffnest du die nächste der **zwölf Seiten mit je acht Emotes**. Das **Mausrad** wechselt weiterhin vorwärts und rückwärts. Die Mitte zeigt die aktuelle Seite an. Nach der letzten Seite folgt wieder die erste; jedes erneute Öffnen beginnt auf Seite 1. Die kleinen Zahlen an den Emotes entsprechen ihren Plätzen für `/wheely set`.
 
 - **Abbrechen:** Maus in die Mitte oder aus dem Ring bewegen und bestätigen beziehungsweise die Taste loslassen, oder Escape drücken.
 - Ohne Mausbewegung wird beim Loslassen kein Emote ausgeführt.
@@ -50,8 +50,18 @@ Ohne Nutzungsdaten startet Seite 1 oben beginnend im Uhrzeigersinn mit **Winken 
 - **Seite 2:** Verbeugen, Tanzen, Applaus, Zeigen, Weinen, Kuss, Unhöflich, Schlafen.
 - **Seite 3:** Umarmen, Liebe, Lächeln, Zwinkern, Schmunzeln, Gratulieren, Willkommen, Flirten.
 - **Seite 4:** Hilfe!, Folgt mir!, Warten, Achselzucken, Bitten, Wütend, Langweilen, Brüllen.
+- **Seite 5:** Hallo, Tschüss, Grüßen, Ehrengruß, Beifall, Golfapplaus, Loben, Gern geschehen.
+- **Seite 6:** Feinde!, Angriff!, Flieht!, Mein Ziel!, Feuer frei!, Heilt mich!, Kein Mana!, Sieg.
+- **Seite 7:** Sitzen, Knien, Hinlegen, Beten, Ergeben, Knicksen, Flehen, Kriechen.
+- **Seite 8:** Kichern, Hämisch lachen, Grölen, Totlachen, Schadenfreude, Witz, Feigling, Verspotten.
+- **Seite 9:** Reden, Aufgeregt, Fragen, Rufen, Singen, Geige, Zunge zeigen, Beleidigen.
+- **Seite 10:** Verwirrt, Neugierig, Grübeln, Rätseln, Fassungslos, Verlaufen, Zweifeln, Hoppla.
+- **Seite 11:** Schüchtern, Verlegen, Erröten, Keuchen, Wow!, Trauern, Gnade, Stupsen.
+- **Seite 12:** Essen, Trinken, Muskeln, Knurren, Beschuldigen, Einspruch, Widersprechen, Zustimmen.
 
-Die Liste ist zusätzlich mit den aus Forever **1.60.1.70938** extrahierten Tabellen [EmotesText](https://wago.tools/db2/EmotesText?build=1.60.1.70938) und [EmotesTextData](https://wago.tools/db2/EmotesTextData?build=1.60.1.70938) abgeglichen: Alle 32 Tokens haben einen Datensatz und passende Chattexte. **Umarmen, Liebe, Lächeln, Zwinkern, Entschuldigen und Langweilen** haben dort keine Charakteranimation (`EmoteID = 0`). Sie bleiben als gültige Textemotes enthalten. `/wheely list` kennzeichnet sie mit **„nur Chattext“**.
+Seit 0.7.0 enthält Wheely **alle 63 Forever-Emotes mit Charakteranimation**, die bis dahin fehlten (Seiten 5–12). **Zustimmen** (`AGREE`, nur Chattext) füllt die letzte Seite auf. Bestehende Installationen behalten ihre Plätze 1–32 samt eigener und gelernter Belegung; die neuen Emotes werden dahinter auf den Plätzen 33–96 ergänzt. Die rund 150 weiteren reinen Chattext-Emotes von Forever sind bewusst nicht enthalten, damit das Blättern bedienbar bleibt. Tokens ohne Datensatz im Client (z. B. `STAND`, `LEAN`, `READ`, `TRAIN`, `MOUNTSPECIAL`, `FORTHEALLIANCE`/`FORTHEHORDE`) sind ausgeschlossen.
+
+Die Liste ist zusätzlich mit den aus Forever **1.60.1.70938** extrahierten Tabellen [EmotesText](https://wago.tools/db2/EmotesText?build=1.60.1.70938) und [EmotesTextData](https://wago.tools/db2/EmotesTextData?build=1.60.1.70938) abgeglichen: Alle 96 Tokens haben einen Datensatz und passende Chattexte. **Umarmen, Liebe, Lächeln, Zwinkern, Entschuldigen, Langweilen und Zustimmen** haben dort keine Charakteranimation (`EmoteID = 0`). Sie bleiben als gültige Textemotes enthalten. `/wheely list` kennzeichnet sie mit **„nur Chattext“**.
 
 Die Tabellen belegen die Clientdaten, keine vollständige Ingame-Funktionsprüfung für jede Rasse, Gestalt und Spielsituation. Eine eingetragene Animation garantiert insbesondere keine hörbare Sprachausgabe.
 
@@ -80,9 +90,9 @@ Abbrüche, fehlende Emote-Funktionen und vom Client als gesperrt gemeldete Aufru
 | `/wheely list` | Verfügbare Emote-Tokens anzeigen |
 | `/wheely set 1 KISS` | Oberen Platz mit „Kuss“ belegen |
 | `/wheely set 17 WINK` | Oberen Platz auf Seite 3 mit „Zwinkern“ belegen |
-| `/wheely reset` | Alle 32 Plätze und Lernzähler zurücksetzen |
+| `/wheely reset` | Alle 96 Plätze und Lernzähler zurücksetzen |
 
-Plätze **1–8**, **9–16**, **17–24** und **25–32** laufen auf der jeweiligen Seite von oben im Uhrzeigersinn. Die Belegung wird accountweit beim Ausloggen oder `/reload` gespeichert. Bestehende Belegungen bleiben erhalten, neue Plätze werden automatisch ergänzt.
+Plätze **1–8**, **9–16** usw. bis **89–96** laufen auf der jeweiligen Seite von oben im Uhrzeigersinn. Die Belegung wird accountweit beim Ausloggen oder `/reload` gespeichert. Bestehende Belegungen bleiben erhalten, neue Plätze werden automatisch ergänzt.
 
 Beim Update auf 0.2.1 werden bestehende Plätze einmalig in die neue Reihenfolge verschoben. Eigene Zuweisungen ziehen dabei mit um. Weitere Änderungen bleiben bei folgenden Neustarts erhalten.
 
@@ -100,9 +110,11 @@ Der Rückgabewert der Emote-Funktion wird wie in [Blizzards Chat-Handler](https:
 
 Geprüft mit dem Skill `wow-lua-api` gegen Forever **1.60.1.70938**, Commit `bebcb6bf309cf41b41bd74f8ca651e6a105b2676`. Die installierte `.build.info` nennt denselben Build. Quellen für Emote-Tokens, TOC/Ladepfad, Chat-Aufrufer und Chat-API wurden aus einem commitgebundenen Quellarchiv mit ihren SHA-256-Manifesten abgeglichen.
 
-Alle 32 Emotes wurden gegen [Blizzards Token-Katalog](https://github.com/Gethe/wow-ui-source/blob/bebcb6bf309cf41b41bd74f8ca651e6a105b2676/Interface/AddOns/Blizzard_ChatFrameBase/Mainline/ChatEmoteConstants.lua) geprüft. Drei Chat-Aliase waren fälschlich als API-Tokens eingetragen und sind korrigiert. Eine daraus abgeleitete Test-Fixture hält die geprüften Token-IDs und den Quellhash fest. Unbekannte Tokens werden vor dem API-Aufruf abgewiesen und erhöhen keinen Lernzähler.
+Alle 96 Emotes wurden gegen [Blizzards Token-Katalog](https://github.com/Gethe/wow-ui-source/blob/bebcb6bf309cf41b41bd74f8ca651e6a105b2676/Interface/AddOns/Blizzard_ChatFrameBase/Mainline/ChatEmoteConstants.lua) geprüft. Drei Chat-Aliase waren fälschlich als API-Tokens eingetragen und sind korrigiert. Eine daraus abgeleitete Test-Fixture hält die geprüften Token-IDs und den Quellhash fest. Unbekannte Tokens werden vor dem API-Aufruf abgewiesen und erhöhen keinen Lernzähler.
 
 Der zusätzliche Datenabgleich in 0.4.3 prüft pro Token Datenbank-ID, Animationszuordnung und vorhandene Textvarianten. `tests/fixtures/forever-emote-data.lua` hält die extrahierten Werte, die buildgebundenen Download-URLs und die SHA-256-Hashes der beiden CSV-Dateien fest. Lua-Tokenindizes und Datenbank-IDs werden dabei getrennt behandelt. Es wurden keine weiteren ungültigen Einträge im aktuellen 32er-Katalog gefunden und keine gültigen Textemotes entfernt.
+
+Am 28. November 2026 wurde gegen den neuesten Forever-Build **1.60.1.71139** (Commit `d9c22e32cb240afb82bb2ecefbb78ef935333f59`) erneut abgeglichen: Token-Katalog und beide Tabellen sind byte-identisch zu 70938 (gleiche SHA-256-Hashes). Die Fixtures decken jetzt alle 96 Emotes ab. Neu ist `tests/fixtures/forever-icons.lua`: Jedes verwendete Icon steht mit seiner FileDataID in der [Dateiliste des Builds](https://wago.tools/files?build=1.60.1.71139), und ein Test lässt keine anderen Icons zu. Ob jedes Icon ingame korrekt angezeigt wird, ist damit noch nicht geprüft.
 
 Wheely verändert eigene gewöhnliche Frames, ohne SecureActionButton-Templates oder geschützte Aktionsattribute. Seit 0.5.0 verwendet es für Mouseover `UnitExists("mouseover")` und `UnitFullName("mouseover")` gemäß dem [Forever-Unit-Vertrag](https://github.com/Gethe/wow-ui-source/blob/bebcb6bf309cf41b41bd74f8ca651e6a105b2676/Interface/AddOns/Blizzard_APIDocumentationGenerated/UnitDocumentation.lua). Vorhandene Identitätssperren werden über `C_Secrets.ShouldUnitIdentityBeSecret` berücksichtigt und die Rückgaben vor Vergleichen oder Verkettung mit `issecretvalue` geprüft. Der lesbare Name geht als zweites Argument `targetName` an `C_ChatInfo.PerformEmote`; es erfolgen keine geschützten Zielwechsel. Kampf- oder Aura-Daten werden nicht gelesen. Die Prüfung bestätigt Quellenverträge und Offline-Verhalten; sie enthält keinen neuen Ingame-Test von Taint, Hardwareeingaben, Kampfsperren oder Texturverfügbarkeit.
 

@@ -23,7 +23,9 @@ assert(not ns.ready)
 WheelyDB = { slots = { 'KISS', 'INVALID', false } }
 events.scripts.OnEvent(events, 'ADDON_LOADED', 'Wheely')
 assert(ns.ready and WheelyDB.slots[1] == 'KISS' and WheelyDB.slots[2] == 'THANK' and WheelyDB.slots[3] == 'CHEER')
-assert(#WheelyDB.slots == 32 and WheelyDB.slots[17] == 'HUG', 'Old settings must gain the new pages')
+assert(#WheelyDB.slots == 96 and WheelyDB.slots[17] == 'HUG', 'Old settings must gain the new pages')
+assert(ns.PageCount == 12 and #ns.Defaults % ns.SlotsPerPage == 0, 'Every page must be full')
+assert(WheelyDB.slots[33] == 'HELLO' and WheelyDB.slots[96] == 'AGREE', 'New emotes must follow the old pages')
 assert(WheelyDB.layoutVersion == 1)
 local previousDefaults = {
     'WAVE', 'CHEER', 'LAUGH', 'THANK', 'BOW', 'DANCE', 'SHRUG', 'NO',
@@ -40,6 +42,14 @@ migrated = ns.LoadSlots(previousDefaults)
 assert(migrated[2] == 'KISS', 'Custom assignments must move with their slots')
 local reloaded = ns.LoadSlots(migrated, 1)
 for i, token in ipairs(migrated) do assert(reloaded[i] == token, 'Migration must run only once') end
+
+-- A 32-slot installation keeps its learned/custom layout; new emotes are appended.
+local installed = {}
+for i = 1, 32 do installed[i] = ns.Defaults[33 - i] end
+installed[5] = 'KISS'
+local extended = ns.LoadSlots(installed, 1)
+for i = 1, 32 do assert(extended[i] == installed[i], 'Existing slots must stay where they are') end
+for i = 33, #ns.Defaults do assert(extended[i] == ns.Defaults[i], 'New emotes must be appended in order') end
 SlashCmdList.WHEELY('reset')
 local g, w = ns.Geometry, ns.Wheel
 local readyMessageCount = #messages
@@ -70,7 +80,7 @@ assert(#calls == 2, 'Opening at an edge must not auto-select')
 x, y = 500, 400
 Wheely:Toggle(); y = 516; w.scripts.OnMouseUp(w, 'RightButton')
 Wheely:OnBinding('up'); assert(#calls == 2 and w:IsShown() and w.page == 2)
-for expectedPage = 3, 4 do
+for expectedPage = 3, ns.PageCount do
     w.scripts.OnMouseUp(w, 'RightButton')
     assert(w.page == expectedPage and w:IsShown() and #calls == 2)
 end
@@ -86,7 +96,7 @@ Wheely:OnBinding('down'); y = 516; w:Hide(); Wheely:OnBinding('up')
 assert(#calls == 3 and UISpecialFrames[1] == 'WheelyWheel')
 Wheely:Toggle(); w.scripts.OnEvent(w, 'UI_SCALE_CHANGED'); assert(not w:IsShown())
 SlashCmdList.WHEELY(' SET 1 kiss '); assert(WheelyDB.slots[1] == 'KISS')
-SlashCmdList.WHEELY('set 33 WAVE'); SlashCmdList.WHEELY('set 0 WAVE')
+SlashCmdList.WHEELY('set 97 WAVE'); SlashCmdList.WHEELY('set 0 WAVE')
 SlashCmdList.WHEELY('set 1 UNKNOWN')
 assert(WheelyDB.slots[1] == 'KISS')
 restricted = true; ns.PerformEmote('WAVE'); assert(#calls == 3)
@@ -118,11 +128,11 @@ for page = 1, ns.PageCount do
     assert(calls[#calls] == WheelyDB.slots[(page - 1) * 8 + 1])
     assert(not w:IsShown() and not w.held, 'Input must stop immediately while fading out')
 end
-Wheely:Toggle(); w:ChangePage(1); assert(w.page == 4)
+Wheely:Toggle(); w:ChangePage(1); assert(w.page == ns.PageCount)
 w:ChangePage(-1); assert(w.page == 1)
 w:Hide(); w:ChangePage(-1); assert(w.page == 1)
-SlashCmdList.WHEELY('set 32 HUG'); assert(WheelyDB.slots[32] == 'HUG')
-SlashCmdList.WHEELY('reset'); assert(WheelyDB.slots[32] == 'ROAR')
+SlashCmdList.WHEELY('set 96 HUG'); assert(WheelyDB.slots[96] == 'HUG')
+SlashCmdList.WHEELY('reset'); assert(WheelyDB.slots[96] == 'AGREE')
 local seen = {}
 for _, token in ipairs(ns.Defaults) do
     assert(ns.Emotes[token] and not seen[token], 'Defaults must contain unique valid emotes')
@@ -147,4 +157,4 @@ assert(loadfile('tests/emotes.lua'))(ns, events)
 assert(loadfile('tests/targeting.lua'))(ns, w, function(cx, cy) x, y = cx, cy end)
 assert(loadfile('tests/performance.lua'))(ns, w, function(cx, cy) x, y = cx, cy end, ui)
 print('PASS: geometry, initialization, hold/release, scale, edges, clicks, cancellation, settings, API restrictions')
-print('PASS: settings migration, 32 emotes, page selection/wraparound, native animations')
+print('PASS: settings migration, 96 emotes, page selection/wraparound, native animations')

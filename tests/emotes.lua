@@ -10,8 +10,13 @@ for token in pairs(ns.Emotes) do
     assert(ns.Emotes[token].animated == (data.animation ~= 0))
     count = count + 1
 end
-assert(count == 32)
-local textOnly = { HUG = true, LOVE = true, SMILE = true, WINK = true, APOLOGIZE = true, BORED = true }
+assert(count == 96 and #ns.EmoteOrder == 96)
+local clientIcons = assert(loadfile('tests/fixtures/forever-icons.lua'))()
+for token, emote in pairs(ns.Emotes) do
+    local name = emote.icon:match('^Interface\\Icons\\(.+)$')
+    assert(name and clientIcons[name:lower()], 'Icon not shipped with Forever: ' .. token)
+end
+local textOnly ={ HUG = true, LOVE = true, SMILE = true, WINK = true, APOLOGIZE = true, BORED = true, AGREE = true }
 for token, emote in pairs(ns.Emotes) do
     assert(emote.animated == not textOnly[token], 'Incorrect text-only classification: ' .. token)
 end
@@ -36,12 +41,12 @@ C_ChatInfo = { PerformEmote = function(token)
     return false
 end }
 for _, token in ipairs(ns.EmoteOrder) do ns.PerformEmote(token) end
-assert(#calls == 32)
+assert(#calls == 96)
 ns.PerformEmote('YES'); assert(calls[#calls] == 'NOD')
 ns.PerformEmote('SORRY'); assert(calls[#calls] == 'APOLOGIZE')
 ns.PerformEmote('FOLLOWME'); assert(calls[#calls] == 'FOLLOW')
 ns.PerformEmote('UNKNOWN'); ns.PerformEmote(nil); ns.PerformEmote({})
-assert(#calls == 35, 'Invalid tokens must never reach the client API')
+assert(#calls == 99, 'Invalid tokens must never reach the client API')
 SlashCmdList.WHEELY('set 1 YES'); assert(WheelyDB.slots[1] == 'NOD')
 SlashCmdList.WHEELY('set 1 FOLLOWME'); assert(WheelyDB.slots[1] == 'FOLLOW')
 SlashCmdList.WHEELY('set 1 SORRY'); assert(WheelyDB.slots[1] == 'APOLOGIZE')
